@@ -1,0 +1,16 @@
+name: Hello Pipeline          # the name you see on GitHub
+
+on: push                      # TRIGGER: run on every push
+
+jobs:                         # a workflow has one or more jobs
+  say-hello:                  # the job name (you choose it)
+    runs-on: ubuntu-latest    # RUNNER: a fresh Ubuntu machine
+    steps:                    # the list of steps, run in order
+      - name: Print a message
+        run: echo "Hello from the pipeline!"
+
+      - name: Show where I am
+        run: |
+          whoami
+          pwd
+          ls

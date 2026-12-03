@@ -1,11 +1,18 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"log"
+	"net/http"
+)
 
 func Add(a, b int) int {
 	return a + b
 }
 
 func main() {
-	fmt.Println("Hello CI, 2+3 =", Add(2, 3))
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "Hello from CD v1, 2+3 =", Add(2, 3))
+	})
+	log.Fatal(http.ListenAndServe(":8080", nil))
 }

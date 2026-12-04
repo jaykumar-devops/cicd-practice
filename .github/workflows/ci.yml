@@ -1,6 +1,9 @@
 name: Go CI
 
-on: push
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
   build-and-test:
@@ -22,6 +25,7 @@ jobs:
 
   docker:
     needs: build-and-test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Download my code

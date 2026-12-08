@@ -51,8 +51,16 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: self-hosted
     steps:
-      - name: Deploy on this server
+      - name: Download my code
+        uses: actions/checkout@v4
+
+      - name: Deploy with Docker Compose
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          IMAGE_TAG: ${{ github.sha }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
-          docker pull ${{ secrets.DOCKERHUB_USERNAME }}/cicd-practice:${{ github.sha }}
           docker rm -f cicd-practice || true
-          docker run -d --name cicd-practice --restart unless-stopped -p 8090:8080 ${{ secrets.DOCKERHUB_USERNAME }}/cicd-practice:${{ github.sha }}
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker compose ps

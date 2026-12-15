@@ -77,7 +77,7 @@ func main() {
 				notes = append(notes, n)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(notes)
+			json.NewEncoder(w).Encode(notes)
 
 		case http.MethodPost:
 			text := strings.TrimSpace(r.FormValue("text"))

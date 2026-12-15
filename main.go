@@ -44,7 +44,7 @@ func connectDB() *sql.DB {
 
 func main() {
 	db := connectDB()
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	_, err := db.Exec(`CREATE TABLE IF NOT EXISTS notes (
 		id serial PRIMARY KEY,
@@ -55,7 +55,7 @@ func main() {
 	}
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, "Hello from CD v3, 2+3 =", Add(2, 3))
+		_, _ = fmt.Fprintln(w, "Hello from CD v3, 2+3 =", Add(2, 3))
 	})
 
 	http.HandleFunc("/notes", func(w http.ResponseWriter, r *http.Request) {
@@ -66,7 +66,7 @@ func main() {
 				http.Error(w, "database error", http.StatusInternalServerError)
 				return
 			}
-			defer rows.Close()
+			defer func() { _ = rows.Close() }()
 			notes := []Note{}
 			for rows.Next() {
 				var n Note
@@ -77,7 +77,7 @@ func main() {
 				notes = append(notes, n)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(notes)
+			_ = json.NewEncoder(w).Encode(notes)
 
 		case http.MethodPost:
 			text := strings.TrimSpace(r.FormValue("text"))
@@ -90,7 +90,7 @@ func main() {
 				return
 			}
 			w.WriteHeader(http.StatusCreated)
-			fmt.Fprintln(w, "saved")
+			_, _ = fmt.Fprintln(w, "saved")
 
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

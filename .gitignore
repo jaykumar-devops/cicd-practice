@@ -2,3 +2,5 @@
 .env
 *.pem
 *.key
+# built program
+/cicd-practice

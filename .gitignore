@@ -1,0 +1,4 @@
+# secrets and keys
+.env
+*.pem
+*.key

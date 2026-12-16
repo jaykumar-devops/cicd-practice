@@ -24,7 +24,7 @@ jobs:
         run: go test ./... -v
 
   docker:
-    needs: build-and-test
+    needs: [build-and-test, lint, secrets-scan, image-scan]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -48,7 +48,7 @@ jobs:
 
   deploy:
     needs: docker
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: self-hosted
     steps:
       - name: Download my code

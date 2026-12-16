@@ -11,6 +11,9 @@ import (
 	"time"
 
 	_ "github.com/lib/pq"
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promauto"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 func Add(a, b int) int {
@@ -21,6 +24,11 @@ type Note struct {
 	ID   int    `json:"id"`
 	Text string `json:"text"`
 }
+
+var notesCreated = promauto.NewCounter(prometheus.CounterOpts{
+	Name: "notes_created_total",
+	Help: "Number of notes created through the API.",
+})
 
 func connectDB() *sql.DB {
 	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s sslmode=disable",
@@ -53,6 +61,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	http.Handle("/metrics", promhttp.Handler())
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprintln(w, "Hello from CD v3, 2+3 =", Add(2, 3))
@@ -90,6 +100,7 @@ func main() {
 				return
 			}
 			w.WriteHeader(http.StatusCreated)
+			notesCreated.Inc()
 			_, _ = fmt.Fprintln(w, "saved")
 
 		default:

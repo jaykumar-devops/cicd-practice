@@ -27,3 +27,13 @@ DevSecOps with GitHub Actions and Docker.
 ## What I learned
 I learned new things with the github and pull request and merge and so on.
 
+
+## Security Gate
+
+Every build is scanned with Trivy before the image is pushed.
+
+- The pipeline stops if it finds HIGH or CRITICAL problems that have a fix.
+- The scanner is pinned to version 0.69.3 and its digest.
+- Gitleaks also checks the code for leaked secrets.
+
+I learned that security checks should run before release, not after.
